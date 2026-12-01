@@ -234,6 +234,7 @@
     clearSession();
     jset(remember ? localStorage : sessionStorage, SKEY, { k: key, ts: Date.now() });
     window.ZENVYRO_USER = Object.assign({}, window.ZENVYRO_USER, { name: u.name, title: "Member", memberId: u.memberId, email: u.email, phone: u.phone, country: u.country || "", verified: false });
+    if (u.createdAt) window.ZENVYRO_JOINED = new Date(u.createdAt).toISOString();   // the Tasks welcome bonus counts 7 days from this day
     const h = document.querySelector(".welcome h1"); if (h) h.textContent = u.name + " ✦";
     close();
     return true;
@@ -272,6 +273,8 @@
     const pd = normPhone(phone); if (pd.length < 10 || pd.length > 15) return err("Please enter a valid mobile number.");
     if (!window.ZenvyroCountries.list.some(c => c.name === country)) return err("Please select your country.");
     if (!/^[A-Za-z0-9_-]{3,32}$/.test(ref)) return err("A valid Referral Code is required.");
+    const promoList = jget(localStorage, "zenvyro_promo_v1", []), promo = Array.isArray(promoList) ? promoList.find(p => p && p.code === ref.toUpperCase()) : null;
+    if (promo) { const nw = Date.now(); if (!promo.on || (promo.start && nw < promo.start) || (promo.end && nw > promo.end)) return err("This promo code is not active."); if (promo.max && (promo.used || 0) >= promo.max) return err("This promo code has reached its limit."); }
     const pi = passwordIssue(p1, { name, email }); if (pi) return err(pi);
     if (p1 !== p2) return err("Passwords do not match.");
     if (!agreed) return err("Please agree to the Terms & Conditions and Privacy Policy.");
@@ -282,8 +285,9 @@
     try {
       const h = await hashPw(p1);
       const key = "u" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
-      all[key] = { name, email, phone, salt: h.salt, hash: h.hash, memberId: newId(all), country, refCode: ref, createdAt: Date.now() };
+      all[key] = { name, email, phone, salt: h.salt, hash: h.hash, memberId: newId(all), country, refCode: ref, promo: promo ? promo.code : "", createdAt: Date.now() };
       if (!jset(localStorage, UKEY, all)) throw new Error("store");
+      if (promo) { promo.used = (promo.used || 0) + 1; jset(localStorage, "zenvyro_promo_v1", promoList); }
       dev.user = key; jset(localStorage, DKEY, dev);
       try { localStorage.setItem(REF_KEY, ref); } catch (x) {}
       startSession(key, true);
