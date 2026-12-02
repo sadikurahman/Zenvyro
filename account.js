@@ -245,6 +245,7 @@
         <div class="card"><div class="sh">${ic("user")}<span>Personal Information</span></div>
           ${row("user", "Edit Profile", "Update your personal details", "zvaEdit()")}
           ${row("lock", "Change Password", "Keep your account secure", "zvaPass()")}
+          ${row("lock", "Transaction Password", "Needed to withdraw, transfer and exchange", "zvaTxPass()")}
           ${row("shieldCheck", "KYC Verification", "Verify your identity (Optional)", "zvaKyc()")}
           ${row("bell", "Notification Settings", "Manage your alerts and updates", "zvaNotif()")}</div>
 
@@ -414,6 +415,7 @@
       zvaRefer: () => { if (typeof window.openReferral === "function") window.openReferral(); },
       zvaEdit: editProfile, zvaSaveProfile: saveProfile,
       zvaPass: changePass, zvaSavePass: savePass,
+      zvaTxPass: () => { if (window.ZenvyroTxPass) window.ZenvyroTxPass.manage(); else say("Please reload the page"); },
       zvaKyc: kyc, zvaNotif: notif, zvaNToggle: nToggle, zva2fa: twofa,
       zvaLogins: logins, zvaPrivacy: privacy, zvaFaq: faq, zvaContact: contact, zvaLogout: logout, zvaPack: packInfo
     });

@@ -225,7 +225,7 @@ ${spr}`;
     const v = getVals(), btn = $("wdSubmit"), sym = cur, amt = parseFloat(v.amt);
     busy = true; btn.disabled = true;
     const calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), MIN = calm ? 900 : 2600;
-    const tm = setTimeout(showBusy, 140);   // a quick "invalid address / amount" answer shows no animation at all
+    const tm = setTimeout(() => { if (!(window.ZenvyroTxPass && window.ZenvyroTxPass.isOpen())) showBusy(); }, 140);   // a quick "invalid address / amount" answer shows no animation at all
     try {
       const msg = await ops().withdraw(sym, v.addr.trim(), amt);
       clearTimeout(tm);

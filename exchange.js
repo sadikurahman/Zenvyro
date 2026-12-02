@@ -411,7 +411,7 @@ ${spr}`;
     window.exMax = () => { const el = $("exAmount"); if (el) { el.value = srcBal().toFixed(6); update(); } };
     window.exSrc = k => { if (k === "ZENY" || k === "TRX") { src = k; const el = $("exAmount"); if (el) el.value = ""; update(); } };
     window.ZenvyroEarn = { get: () => ({ ZENY: zenyBalance(), TRX: trxEarn() }), addTrx, takeTrx };
-    window.exConfirm = () => {
+    window.exConfirm = async () => {
       if (busy) return;
       const c = calc();
       if (window.ZenvyroSettings && window.ZenvyroSettings.block("exchange")) return;
@@ -420,6 +420,10 @@ ${spr}`;
       const msg = "Exchange " + c.amount.toFixed(6) + " " + L(src) + " → " + c.receive.toFixed(c.a.dec) + " " + sel +
                   "\nTotal fees: " + TOTAL_FEE + "%\nThe result is added to your Wallet at once.\n\nContinue?";
       if (!window.confirm(msg)) return;
+      { const TP = window.ZenvyroTxPass; if (!TP) { say("Security check did not load. Please reload the page."); return; }
+        busy = true; let okPw = false; try { okPw = await TP.require("exchange"); } finally { busy = false; }
+        if (!okPw) return;
+        if (c.amount > srcBal() + 1e-12) { say("Not enough " + L(src) + " balance"); return; } }   // balance may have changed
       const from = src, to = sel;
       const took = from === "ZENY" ? !!(window.ZenvyroMining && window.ZenvyroMining.spendZeny(c.amount)) : takeTrx(c.amount);
       if (!took) { say("Exchange failed"); return; }

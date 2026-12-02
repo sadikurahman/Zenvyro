@@ -328,6 +328,12 @@
   // used by the Account page (account.js looks for window.ZENVYRO_AUTH)
   window.ZENVYRO_AUTH = {
     passwordIssue,
+    async verifyPassword(pw) {   // true only when pw is the logged-in member's login password (used by the Transaction Password reset)
+      const s = getSession(), all = users(), u = s && all[s.k];
+      if (!u || !pw) return false;
+      const h = await hashPw(String(pw), u.salt);
+      return same(h.hash, u.hash);
+    },
     logout() { clearSession(); stack = []; go("login", false); open(); return Promise.resolve(); },
     async changePassword(oldPw, newPw) {
       const s = getSession(), all = users(), u = s && all[s.k];

@@ -350,6 +350,9 @@ ${spriteCss}`;
       return "Minimum withdrawal is $" + MIN_WITHDRAW_USD + " (about " + +(MIN_WITHDRAW_USD / px).toFixed(a.dec > 6 ? 8 : 6) + " " + sym + ")";
     const hold = holdOf(amount);
     if (amount > availAmt(sym) + 1e-12) return "Not enough available balance";
+    { const TP = window.ZenvyroTxPass; if (!TP) return "Security check did not load. Please reload the page.";
+      if (!(await TP.require("withdraw"))) return "__blocked";                       // cancelled
+      if (amount > availAmt(sym) + 1e-12) return "Not enough available balance"; }    // balance may have changed while the popup was open
     window.ZenvyroTx.log({ id: newId("WD"), kind: "withdraw", sym, amount, hold, holdIn: true, status: "pending", sub: sym + " (" + a.net + ")", addr });
     return "";
   }
@@ -394,6 +397,9 @@ ${spriteCss}`;
     if (!(px > 0)) return "Could not check the current price. Please try again.";
     if (amount * px < MIN_TRANSFER_USD - 1e-9) return "Minimum transfer is $" + MIN_TRANSFER_USD + " (about " + +(MIN_TRANSFER_USD / px).toFixed(a.dec > 6 ? 8 : 6) + " " + sym + ")";
     if (!window.confirm("Send " + amount + " " + sym + " to " + to + "?\n\nThis happens instantly. Zenvyro can reverse a transfer only in cases of error or fraud.")) return "__cancel";
+    { const TP = window.ZenvyroTxPass; if (!TP) return "Security check did not load. Please reload the page.";
+      if (!(await TP.require("transfer"))) return "__cancel";
+      if (amount > availAmt(sym) + 1e-12) return "Not enough available balance"; }
     if (!W().debit(sym, amount)) return "Transfer failed";
     window.ZenvyroTx.log({ id: newId("TR"), kind: "transfer", dir: "out", sym, amount, status: "completed", sub: "To " + to });
     return "";
